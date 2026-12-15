@@ -140,30 +140,63 @@ def molecule_pair(im, pulse):
     centered(d, "The groups are highlighted for atom tracking.", 565, F_SMALL, MUTED)
 
 
-def stage_card(im, number, heading, formula, explanation, accent=CYAN, extra=None, motion=0.0):
-    d = ImageDraw.Draw(im)
-    rounded(d, (48, 250, W-48, 930), fill=PANEL, outline=accent, radius=30, width=3)
-    pill(d, (78, 282, 178, 332), f"STEP {number}", accent)
-    centered(d, heading, 365, F_HEAD, WHITE)
-    centered(d, formula, 475, F_FORMULA, accent)
-    # explanation wrapped into readable lines
-    words = explanation.split()
+def fit_font(draw, text, max_width, preferred, minimum=17, bold=True):
+    """Return the largest font that keeps one line inside max_width."""
+    for size in range(preferred, minimum - 1, -1):
+        candidate = font(size, bold)
+        if draw.textlength(text, font=candidate) <= max_width:
+            return candidate
+    return font(minimum, bold)
+
+
+def wrap_text(draw, text, fnt, max_width):
+    """Wrap text into lines that fit the available width."""
     lines, current = [], ""
-    for word in words:
+    for word in text.split():
         trial = (current + " " + word).strip()
-        if ImageDraw.Draw(im).textlength(trial, font=F_BODY) > W-150:
+        if current and draw.textlength(trial, font=fnt) > max_width:
             lines.append(current)
             current = word
         else:
             current = trial
     if current:
         lines.append(current)
-    for i, line in enumerate(lines[:5]):
-        centered(d, line, 590 + i*48, F_BODY, WHITE)
+    return lines
+
+
+def stage_card(im, number, heading, formula, explanation, accent=CYAN, extra=None, motion=0.0):
+    d = ImageDraw.Draw(im)
+    panel = (48, 250, W-48, 990)
+    rounded(d, panel, fill=PANEL, outline=accent, radius=30, width=3)
+    pill(d, (78, 282, 178, 332), f"STEP {number}", accent)
+
+    # Fit long headings and equations rather than allowing them to spill
+    # beyond the panel. Equations are wrapped only when shrinking is not enough.
+    heading_font = fit_font(d, heading, W-150, 29, 21)
+    heading_lines = wrap_text(d, heading, heading_font, W-150)
+    heading_y = 365
+    for i, line in enumerate(heading_lines[:2]):
+        centered(d, line, heading_y + i*38, heading_font, WHITE)
+
+    formula_font = fit_font(d, formula, W-150, 31, 18)
+    formula_lines = wrap_text(d, formula, formula_font, W-150)
+    formula_y = 470 if len(heading_lines) <= 1 else 450
+    for i, line in enumerate(formula_lines[:3]):
+        centered(d, line, formula_y + i*42, formula_font, accent)
+
+    # Keep explanatory text within the central content area.
+    body_font = font(21)
+    body_lines = wrap_text(d, explanation, body_font, W-150)
+    body_y = formula_y + max(1, len(formula_lines))*45 + 34
+    if body_y > 650:
+        body_font = font(19)
+        body_lines = wrap_text(d, explanation, body_font, W-150)
+        body_y = formula_y + max(1, len(formula_lines))*42 + 24
+    for i, line in enumerate(body_lines[:5]):
+        centered(d, line, body_y + i*37, body_font, WHITE)
+
     if number == 2:
-        # A deliberately simplified atom-level view of nucleophilic attack.
-        # The ethanol oxygen moves toward the carbonyl carbon as the pi
-        # electrons shift toward the carbonyl oxygen.
+        # Simplified teaching schematic: ethanol oxygen approaches carbonyl C.
         atom(d, 310, 805, "C", WHITE, r=23)
         atom(d, 310, 735, "O", RED, r=22)
         bond(d, (310, 780), (310, 760), RED, width=4, double=True)
@@ -172,9 +205,13 @@ def stage_card(im, number, heading, formula, explanation, accent=CYAN, extra=Non
         arrow(d, (donor_x-28, 805), (345, 805), CYAN, width=4)
         arrow(d, (330, 770), (375, 735), GOLD, width=3)
         centered(d, "ethanol O approaches carbonyl C", 855, F_TINY, CYAN)
-    if extra:
-        pill(d, (100, 910, W-100, 960), extra, accent)
 
+    if extra:
+        extra_font = fit_font(d, extra, W-180, 19, 15, bold=False)
+        extra_lines = wrap_text(d, extra, extra_font, W-180)
+        extra_y = 925 if number != 2 else 935
+        for i, line in enumerate(extra_lines[:2]):
+            centered(d, line, extra_y + i*25, extra_font, accent)
 
 def frame_at(t):
     im, d = base(t, "ESTERIFICATION", "How ethanoic acid and ethanol form an ester")
