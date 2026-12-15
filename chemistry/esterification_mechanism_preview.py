@@ -1,7 +1,9 @@
-"""Simple animated atom tracking for NEB Class 12 esterification.
+"""Animated overall atom tracking for NEB Class 12 esterification.
 
-A simplified representation of the overall atom changes, NOT a detailed
-step-by-step mechanism. Carbonyl C=O bonds are drawn vertically.
+Reactants fly in simultaneously. The acid –OH group and one H from alcohol
+are tracked into water; the remaining fragments join to show the ester.
+This is a simplified overall atom-balance animation, not a detailed
+step-by-step molecular mechanism. Carbonyl C=O bonds are vertical.
 """
 from pathlib import Path
 import math
@@ -16,7 +18,7 @@ TOTAL = FPS * DURATION
 BG = (9, 18, 37)
 WHITE = (242, 247, 255)
 MUTED = (157, 177, 205)
-GOLD = (255, 190, 70)       # acid –OH
+GOLD = (255, 190, 70)       # acid –OH group
 CYAN = (65, 218, 235)       # alcohol O and H
 GREEN = (103, 226, 160)
 RED = (255, 105, 105)
@@ -37,13 +39,13 @@ def font(size, bold=False):
     return ImageFont.load_default()
 
 
-KICKER = font(17, True)
-TITLE = font(38, True)
-LABEL = font(24, True)
-ATOM = font(31, True)
-BODY = font(21)
-SMALL = font(18)
-TINY = font(15, True)
+KICKER = font(16, True)
+TITLE = font(37, True)
+LABEL = font(23, True)
+ATOM = font(27, True)
+BODY = font(20)
+SMALL = font(17)
+TINY = font(14, True)
 
 
 def centered(d, text, y, fnt, color=WHITE, x=W//2):
@@ -60,12 +62,12 @@ def bond(d, a, b, color=WHITE, width=4):
     d.line((a, b), fill=color, width=width)
 
 
-def double_vertical(d, x, y1, y2, color=RED):
-    bond(d, (x-4, y1), (x-4, y2), color, 4)
-    bond(d, (x+4, y1), (x+4, y2), color, 4)
+def double_vertical(d, x, y1, y2, color=RED, width=3):
+    bond(d, (x-width, y1), (x-width, y2), color, 3)
+    bond(d, (x+width, y1), (x+width, y2), color, 3)
 
 
-def rounded(d, box, fill=PANEL, outline=LINE, radius=24, width=3):
+def rounded(d, box, fill=PANEL, outline=LINE, radius=22, width=3):
     d.rounded_rectangle(box, radius=radius, fill=fill, outline=outline, width=width)
 
 
@@ -74,12 +76,16 @@ def ease(p):
     return 1-(1-p)**3
 
 
+def mix(a, b, p):
+    return int(a + (b-a)*p)
+
+
 def arrow(d, start, end, color=GREEN, width=5):
     d.line((*start, *end), fill=color, width=width)
-    a = math.atan2(end[1]-start[1], end[0]-start[0])
-    size = 16
-    p1 = (end[0]-size*math.cos(a-.55), end[1]-size*math.sin(a-.55))
-    p2 = (end[0]-size*math.cos(a+.55), end[1]-size*math.sin(a+.55))
+    ang = math.atan2(end[1]-start[1], end[0]-start[0])
+    size = 15
+    p1 = (end[0]-size*math.cos(ang-.55), end[1]-size*math.sin(ang-.55))
+    p2 = (end[0]-size*math.cos(ang+.55), end[1]-size*math.sin(ang+.55))
     d.polygon([end, p1, p2], fill=color)
 
 
@@ -87,76 +93,71 @@ def header():
     im = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(im)
     for x in range(36, W, 48):
-        for y in range(190, H, 48):
+        for y in range(185, H, 48):
             d.ellipse((x-1, y-1, x+1, y+1), fill=(25, 43, 68))
-    centered(d, "NEB CLASS 12 CHEMISTRY", 30, KICKER, CYAN)
-    centered(d, "ESTERIFICATION", 76, TITLE)
-    d.line((42, 145, W-42, 145), fill=LINE, width=2)
+    centered(d, "NEB CLASS 12 CHEMISTRY", 25, KICKER, CYAN)
+    centered(d, "ESTERIFICATION", 67, TITLE)
+    d.line((42, 132, W-42, 132), fill=LINE, width=2)
     return im, d
 
 
-def draw_acid(d, cx, cy, scale=1.0, show_box=True):
-    # CH3–C(=O)–OH. Carbonyl O is vertically above carbonyl C.
-    s = scale
+def draw_acid(d, cx, cy, s=.68, box_oh=True, color_oh=GOLD):
+    # CH3–C(=O)–OH; carbonyl O is vertically above carbonyl C.
     p = lambda x, y: (int(cx+x*s), int(cy+y*s))
     atom(d, "CH₃", *p(-112, 0), WHITE)
     atom(d, "C", *p(0, 0), WHITE)
-    bond(d, p(-82, 0), p(-25, 0), WHITE, max(2, int(4*s)))
+    bond(d, p(-82, 0), p(-25, 0), WHITE, 3)
     atom(d, "O", *p(0, -76), RED)
-    double_vertical(d, int(cx), int(cy-49*s), int(cy-23*s), RED)
-    atom(d, "OH", *p(105, 0), GOLD)
-    bond(d, p(25, 0), p(72, 0), GOLD, max(2, int(4*s)))
-    if show_box:
+    double_vertical(d, int(cx), int(cy-49*s), int(cy-23*s), RED, 2)
+    atom(d, "OH", *p(105, 0), color_oh)
+    bond(d, p(25, 0), p(72, 0), color_oh, 3)
+    if box_oh:
         x, y = p(105, 0)
-        r = int(42*s)
-        d.rounded_rectangle((x-r, y-r, x+r, y+r), radius=12,
+        r = int(37*s)
+        d.rounded_rectangle((x-r, y-r, x+r, y+r), radius=9,
                             outline=GOLD, width=3)
 
 
-def draw_alcohol(d, cx, cy, scale=1.0, box_h=True):
+def draw_alcohol(d, cx, cy, s=.68, box_h=True, color_h=CYAN):
     # CH3–CH2–O–H
-    s = scale
     p = lambda x, y: (int(cx+x*s), int(cy+y*s))
     atom(d, "CH₃", *p(-125, 0), WHITE)
     atom(d, "CH₂", *p(-35, 0), WHITE)
     atom(d, "O", *p(58, 0), CYAN)
-    atom(d, "H", *p(133, 0), CYAN)
-    bond(d, p(-94, 0), p(-67, 0), WHITE, max(2, int(4*s)))
-    bond(d, p(-2, 0), p(25, 0), CYAN, max(2, int(4*s)))
-    bond(d, p(83, 0), p(103, 0), CYAN, max(2, int(4*s)))
+    atom(d, "H", *p(133, 0), color_h)
+    bond(d, p(-94, 0), p(-67, 0), WHITE, 3)
+    bond(d, p(-2, 0), p(25, 0), CYAN, 3)
+    bond(d, p(83, 0), p(103, 0), color_h, 3)
     if box_h:
         x, y = p(133, 0)
-        r = int(37*s)
-        d.rounded_rectangle((x-r, y-r, x+r, y+r), radius=12,
+        r = int(34*s)
+        d.rounded_rectangle((x-r, y-r, x+r, y+r), radius=9,
                             outline=CYAN, width=3)
 
 
-def draw_acyl(d, cx, cy, scale=1.0):
-    # Remaining acid part CH3–C(=O)–
-    s = scale
+def draw_acyl(d, cx, cy, s=.67):
+    # Acid fragment left after its OH group is removed: CH3–C(=O)–
     p = lambda x, y: (int(cx+x*s), int(cy+y*s))
     atom(d, "CH₃", *p(-75, 0), WHITE)
     atom(d, "C", *p(20, 0), WHITE)
-    bond(d, p(-48, 0), p(-5, 0), WHITE, max(2, int(4*s)))
+    bond(d, p(-48, 0), p(-5, 0), WHITE, 3)
     atom(d, "O", *p(20, -72), RED)
-    double_vertical(d, int(cx+20*s), int(cy-47*s), int(cy-22*s), RED)
-    bond(d, p(45, 0), p(85, 0), GREEN, max(2, int(4*s)))
+    double_vertical(d, int(cx+20*s), int(cy-47*s), int(cy-22*s), RED, 2)
+    bond(d, p(45, 0), p(85, 0), GREEN, 3)
 
 
-def draw_ethoxy(d, cx, cy, scale=1.0):
-    # Remaining alcohol part –O–CH2–CH3; oxygen is retained in ester.
-    s = scale
+def draw_ethoxy(d, cx, cy, s=.67):
+    # Alcohol fragment retained in ester: –O–CH2–CH3
     p = lambda x, y: (int(cx+x*s), int(cy+y*s))
     atom(d, "O", *p(-95, 0), CYAN)
     atom(d, "CH₂", *p(0, 0), WHITE)
     atom(d, "CH₃", *p(105, 0), WHITE)
-    bond(d, p(-70, 0), p(-40, 0), CYAN, max(2, int(4*s)))
-    bond(d, p(37, 0), p(70, 0), WHITE, max(2, int(4*s)))
+    bond(d, p(-70, 0), p(-40, 0), CYAN, 3)
+    bond(d, p(37, 0), p(70, 0), WHITE, 3)
 
 
-def draw_ester(d, cx, cy, scale=1.0):
+def draw_ester(d, cx, cy, s=.61):
     # CH3–C(=O)–O–CH2–CH3
-    s = scale
     p = lambda x, y: (int(cx+x*s), int(cy+y*s))
     atom(d, "CH₃", *p(-190, 0), WHITE)
     atom(d, "C", *p(-90, 0), WHITE)
@@ -164,80 +165,106 @@ def draw_ester(d, cx, cy, scale=1.0):
     atom(d, "O", *p(10, 0), CYAN)
     atom(d, "CH₂", *p(105, 0), WHITE)
     atom(d, "CH₃", *p(205, 0), WHITE)
-    bond(d, p(-160, 0), p(-120, 0), WHITE, max(2, int(4*s)))
-    double_vertical(d, int(cx-90*s), int(cy-47*s), int(cy-22*s), RED)
-    bond(d, p(-65, 0), p(-20, 0), CYAN, max(2, int(4*s)))
-    bond(d, p(42, 0), p(67, 0), WHITE, max(2, int(4*s)))
-    bond(d, p(140, 0), p(170, 0), WHITE, max(2, int(4*s)))
+    bond(d, p(-160, 0), p(-120, 0), WHITE, 3)
+    double_vertical(d, int(cx-90*s), int(cy-47*s), int(cy-22*s), RED, 2)
+    bond(d, p(-65, 0), p(-20, 0), CYAN, 3)
+    bond(d, p(42, 0), p(67, 0), WHITE, 3)
+    bond(d, p(140, 0), p(170, 0), WHITE, 3)
+
+
+def draw_water(d, cx, cy, s=1.0):
+    atom(d, "H", int(cx-52*s), cy, CYAN)
+    atom(d, "O", cx, cy, GOLD)
+    atom(d, "H", int(cx+52*s), cy, CYAN)
+    bond(d, (int(cx-35*s), cy), (int(cx-18*s), cy), CYAN, 3)
+    bond(d, (int(cx+18*s), cy), (int(cx+35*s), cy), CYAN, 3)
+
+
+def reactant_stage(d, p):
+    # Both molecules fly in at the same time from opposite sides.
+    acid_x = mix(-120, 185, p)
+    alcohol_x = mix(840, 535, p)
+    centered(d, "REACTANTS", 185, LABEL, WHITE)
+    rounded(d, (28, 265, 350, 590), fill=PANEL, outline=GOLD)
+    rounded(d, (370, 265, 692, 590), fill=PANEL, outline=CYAN)
+    draw_acid(d, acid_x, 430, .68, box_oh=True)
+    draw_alcohol(d, alcohol_x, 430, .68, box_h=True)
+    centered(d, "ETHANOIC ACID", 525, SMALL, GOLD, x=189)
+    centered(d, "ETHANOL", 525, SMALL, CYAN, x=531)
+    centered(d, "+", 635, TITLE, MUTED)
+    centered(d, "Both reactants enter together.", 690, BODY, MUTED)
 
 
 def frame_at(t):
     t = max(0.0, min(float(t), DURATION-0.001))
     im, d = header()
 
-    if t < 3.4:
-        p = ease(t/1.25)
-        x = int(-260 + p*260)
-        centered(d, "CARBOXYLIC ACID", 225, LABEL, GOLD)
-        draw_acid(d, 360+x, 510, 1.0)
-        centered(d, "Ethanoic acid", 680, BODY, MUTED)
+    if t < 4.2:
+        reactant_stage(d, ease(t/1.7))
 
-    elif t < 6.8:
-        p = ease((t-3.4)/1.25)
-        centered(d, "ALCOHOL", 225, LABEL, CYAN)
-        draw_alcohol(d, 360+int(260*(1-p)), 510, 1.0)
-        centered(d, "Ethanol", 680, BODY, MUTED)
+    elif t < 8.4:
+        p = ease((t-4.2)/1.3)
+        centered(d, "TRACK THE REMOVED GROUPS", 180, LABEL, WHITE)
+        # Reactants remain together at the top; –OH and H are boxed.
+        rounded(d, (28, 245, 350, 505), fill=PANEL, outline=GOLD)
+        rounded(d, (370, 245, 692, 505), fill=PANEL, outline=CYAN)
+        draw_acid(d, 185, 365, .62, box_oh=True)
+        draw_alcohol(d, 535, 365, .62, box_h=True)
+        centered(d, "ACID –OH", 455, SMALL, GOLD, x=189)
+        centered(d, "ALCOHOL H", 455, SMALL, CYAN, x=531)
+        # The highlighted pieces travel to a separate water-product card.
+        rounded(d, (90, 650, 630, 1005), fill=(22, 48, 48), outline=GREEN)
+        centered(d, "WATER FORMS ON PRODUCT SIDE", 690, SMALL, GREEN)
+        oh_x = mix(185, 310, p)
+        h_x = mix(535, 410, p)
+        atom(d, "OH", oh_x, 820, GOLD, font(43, True))
+        atom(d, "H", h_x, 820, CYAN, font(43, True))
+        if p > .35:
+            arrow(d, (350, 865), (350, 925), GREEN, 4)
+        if p > .72:
+            draw_water(d, 360, 950, .72)
+        centered(d, "acid –OH  +  H from alcohol", 1060, BODY, WHITE)
 
-    elif t < 10.8:
-        centered(d, "THESE TWO PARTS FORM WATER", 210, LABEL, WHITE)
-        rounded(d, (65, 325, 330, 620), fill=(43, 39, 31), outline=GOLD)
-        centered(d, "FROM ACID", 355, SMALL, GOLD, x=197)
-        atom(d, "OH", 197, 475, GOLD, font(47, True))
-        rounded(d, (390, 325, 655, 620), fill=(28, 43, 62), outline=CYAN)
-        centered(d, "FROM ALCOHOL", 522, SMALL, CYAN, x=522)
-        atom(d, "H", 522, 440, CYAN, font(52, True))
-        centered(d, "+", 360, 720, TITLE, MUTED)
-        rounded(d, (180, 790, 540, 990), fill=(22, 58, 52), outline=GREEN)
-        centered(d, "WATER", 825, LABEL, GREEN)
-        centered(d, "H–O–H", 890, TITLE, WHITE)
-        centered(d, "Acid –OH + alcohol H → H₂O", 1035, BODY, WHITE)
-
-    elif t < 14.6:
-        p = ease((t-10.8)/1.4)
-        centered(d, "THE REMAINING PARTS JOIN", 205, LABEL, GREEN)
-        # Pieces fly towards the centre from opposite sides.
-        left_cx = int(155 + 95*p)
-        right_cx = int(565 - 95*p)
-        rounded(d, (40, 330, 340, 650), fill=PANEL, outline=GOLD)
-        draw_acyl(d, left_cx, 480, .78)
-        centered(d, "ACID PART", 590, SMALL, GOLD)
-        rounded(d, (380, 330, 680, 650), fill=PANEL, outline=CYAN)
-        draw_ethoxy(d, right_cx, 480, .78)
-        centered(d, "ALCOHOL PART", 590, SMALL, CYAN)
+    elif t < 13.2:
+        p = ease((t-8.4)/1.7)
+        centered(d, "THE REMAINING PARTS JOIN", 180, LABEL, GREEN)
+        # Water remains visible as a formed product while fragments combine.
+        rounded(d, (35, 245, 685, 430), fill=(22, 48, 48), outline=GREEN)
+        centered(d, "WATER", 265, SMALL, GREEN)
+        draw_water(d, 360, 355, .72)
+        rounded(d, (28, 520, 350, 900), fill=PANEL, outline=GOLD)
+        rounded(d, (370, 520, 692, 900), fill=PANEL, outline=CYAN)
+        # Fragments fly from their reactant positions towards a central bond.
+        acyl_x = mix(150, 290, p)
+        ethoxy_x = mix(570, 430, p)
+        draw_acyl(d, acyl_x, 690, .72)
+        draw_ethoxy(d, ethoxy_x, 690, .72)
+        centered(d, "ACID PART", 820, SMALL, GOLD, x=189)
+        centered(d, "ALCOHOL PART", 820, SMALL, CYAN, x=531)
         if p > .45:
-            arrow(d, (360, 720), (360, 805), GREEN, 5)
-            rounded(d, (45, 850, 675, 1085), fill=(22, 58, 52), outline=GREEN)
-            draw_ester(d, 360, 970, .72)
-        centered(d, "The alcohol oxygen stays in the ester.", 1120, SMALL, CYAN)
+            arrow(d, (360, 930), (360, 995), GREEN, 4)
+            rounded(d, (35, 1010, 685, 1150), fill=(22, 58, 52), outline=GREEN)
+            draw_ester(d, 360, 1090, .48)
+        centered(d, "Alcohol oxygen is retained in the ester.", 1160, TINY, CYAN)
 
     else:
-        centered(d, "PRODUCTS FORMED", 205, LABEL, GREEN)
-        rounded(d, (35, 320, 685, 650), fill=(22, 58, 52), outline=GREEN)
-        centered(d, "ETHYL ETHANOATE", 355, LABEL, GREEN)
-        draw_ester(d, 360, 485, .78)
-        rounded(d, (160, 735, 560, 920), fill=(43, 39, 31), outline=GOLD)
-        centered(d, "WATER", 765, LABEL, GOLD)
-        centered(d, "H–O–H", 820, TITLE, WHITE)
-        centered(d, "Overall reaction", 1000, SMALL, MUTED)
-        centered(d, "CH₃COOH + C₂H₅OH", 1040, LABEL, WHITE)
-        centered(d, "⇌", 1080, TITLE, CYAN)
-        centered(d, "CH₃COOC₂H₅ + H₂O", 1125, LABEL, GREEN)
+        centered(d, "PRODUCTS FORMED", 180, LABEL, GREEN)
+        rounded(d, (35, 260, 685, 635), fill=(22, 58, 52), outline=GREEN)
+        centered(d, "ESTER: ETHYL ETHANOATE", 300, LABEL, GREEN)
+        draw_ester(d, 360, 465, .68)
+        rounded(d, (110, 720, 610, 970), fill=(43, 39, 31), outline=GOLD)
+        centered(d, "WATER", 755, LABEL, GOLD)
+        draw_water(d, 360, 860, 1.0)
+        centered(d, "Overall reaction", 1030, SMALL, MUTED)
+        centered(d, "CH₃COOH + C₂H₅OH", 1065, LABEL, WHITE)
+        centered(d, "⇌", 1100, TITLE, CYAN)
+        centered(d, "CH₃COOC₂H₅ + H₂O", 1140, LABEL, GREEN)
 
     progress = min(1.0, t/DURATION)
-    d.rounded_rectangle((55, 1170, W-55, 1182), radius=6, fill=(42, 59, 83))
-    d.rounded_rectangle((55, 1170, 55+int((W-110)*progress), 1182),
+    d.rounded_rectangle((55, 1200, W-55, 1212), radius=6, fill=(42, 59, 83))
+    d.rounded_rectangle((55, 1200, 55+int((W-110)*progress), 1212),
                         radius=6, fill=CYAN)
-    centered(d, "SIMPLIFIED OVERALL ATOM TRACKING", 1200, TINY, MUTED)
+    centered(d, "SIMPLIFIED OVERALL ATOM TRACKING", 1220, TINY, MUTED)
     return im
 
 
