@@ -51,7 +51,7 @@ def audio_duration():
     if not AUDIO.is_file():
         raise FileNotFoundError(
             f"Narration not found: {AUDIO}\n"
-            "Please check that audio/esterification_nepali.wav exists."
+            "Please generate audio/esterification_nepali_gemini.wav first."
         )
     if not shutil.which("ffprobe") or not shutil.which("ffmpeg"):
         raise RuntimeError("FFmpeg and ffprobe must be installed and available in PATH.")
@@ -171,43 +171,45 @@ def draw_hanging_revision_cards(image, local):
 
 
 def make_frame(seconds, duration):
-    # Six scenes follow the order of the supplied Nepali narration.
-    boundaries = [0.0, 0.17, 0.32, 0.51, 0.73, 0.87, 1.0]
-    labels = [
-        "INTRODUCTION", "DEFINITION", "CHEMICAL EQUATION",
-        "ROLE OF CONC. H₂SO₄", "REVERSIBLE REACTION", "NEB QUICK REVISION"
-    ]
-    titles = [
-        "ESTERIFICATION", "WHAT IS ESTERIFICATION?",
-        "AN IMPORTANT EXAMPLE", "WHY CONC. H₂SO₄?",
-        "A REVERSIBLE REACTION", "REMEMBER THESE 4 POINTS"
-    ]
-    descriptions = [
-        "NEB CLASS 12 CHEMISTRY",
-        "Carboxylic acid + Alcohol",
-        "Ethanoic acid + Ethanol",
-        "Two important roles",
-        "Forward and backward",
-        "Definition • Equation • Conditions • Catalyst"
-    ]
+    # Seven scenes follow the narration order. The mechanism window is
+    # estimated from the script and can be fine-tuned after reviewing playback.
+    boundaries = [0.0, 0.105, 0.205, 0.305, 0.625, 0.765, 0.855, 1.0]
+    labels = ["INTRODUCTION", "DEFINITION", "CHEMICAL EQUATION",
+              "REACTION MECHANISM", "ROLE OF CONC. H₂SO₄",
+              "REVERSIBLE REACTION", "NEB QUICK REVISION"]
+    titles = ["ESTERIFICATION", "WHAT IS ESTERIFICATION?",
+              "AN IMPORTANT EXAMPLE", "HOW DOES THE REACTION OCCUR?",
+              "WHY CONC. H₂SO₄?", "A REVERSIBLE REACTION",
+              "REMEMBER THESE 5 POINTS"]
+    descriptions = ["NEB CLASS 12 CHEMISTRY", "Carboxylic acid + Alcohol",
+                    "Ethanoic acid + Ethanol",
+                    "Follow the atoms through the acid-catalysed mechanism",
+                    "Two important roles", "Forward and backward",
+                    "Definition • Equation • Mechanism • Conditions • Catalyst"]
 
     progress = max(0.0, min(0.999999, seconds / duration))
-    scene = next(i for i in range(6) if boundaries[i] <= progress < boundaries[i + 1])
+    scene = next(i for i in range(7)
+                 if boundaries[i] <= progress < boundaries[i + 1])
     local = (progress - boundaries[scene]) / (boundaries[scene + 1] - boundaries[scene])
+
+    if scene == 3:
+        # Reuse the user-approved 18-second mechanism animation.
+        from chemistry.esterification_mechanism_preview import frame_at as mechanism_frame
+        return mechanism_frame(local * 18.0).resize(
+            (WIDTH, HEIGHT), Image.Resampling.LANCZOS
+        ).convert("RGB")
 
     image = Image.new("RGB", (WIDTH, HEIGHT), BG)
     draw = ImageDraw.Draw(image)
     draw.rounded_rectangle((48, 48, 1032, 1872), radius=42,
                            outline=(55, 160, 220), width=5)
-
-    # Progress line and consistent chapter label.
     draw.rounded_rectangle((95, 115, 985, 132), radius=8, fill=(42, 60, 85))
     draw.rounded_rectangle((95, 115, 95 + int(890 * progress), 132),
                            radius=8, fill=BLUE)
     centered(draw, labels[scene], 190, load_font(30, True), BLUE)
     centered(draw, titles[scene], 270, load_font(58, True), WHITE)
-    wrapped_centered(draw, descriptions[scene], 385,
-                     load_font(32), MUTED, max_width=880)
+    wrapped_centered(draw, descriptions[scene], 385, load_font(32),
+                     MUTED, max_width=880)
 
     if scene in (0, 1):
         panel(draw, (100, 650, 980, 1110))
@@ -219,62 +221,47 @@ def make_frame(seconds, duration):
             wrapped_centered(draw,
                 "Esterification is the reaction of a carboxylic acid with an alcohol to form an ester and water.",
                 1450, load_font(28), WHITE, max_width=820, gap=12)
-
     elif scene == 2:
         panel(draw, (90, 590, 990, 1060))
-        centered(draw, "CH₃COOH  +  C₂H₅OH", 700,
-                 load_font(45, True), WHITE)
-        centered(draw, "Ethanoic acid + Ethanol", 825,
-                 load_font(30), MUTED)
+        centered(draw, "CH₃COOH  +  C₂H₅OH", 700, load_font(45, True), WHITE)
+        centered(draw, "Ethanoic acid + Ethanol", 825, load_font(30), MUTED)
         centered(draw, "⇌", 1085, load_font(86, True), BLUE)
         panel(draw, (90, 1190, 990, 1535), fill=(25, 76, 66),
               outline=(70, 170, 125))
-        centered(draw, "CH₃COOC₂H₅  +  H₂O", 1290,
-                 load_font(43, True), WHITE)
-        centered(draw, "Ethyl ethanoate + Water", 1400,
-                 load_font(30), (190, 245, 220))
+        centered(draw, "CH₃COOC₂H₅  +  H₂O", 1290, load_font(43, True), WHITE)
+        centered(draw, "Ethyl ethanoate + Water", 1400, load_font(30), (190, 245, 220))
         centered(draw, "CONC. H₂SO₄  •  HEAT / REFLUX", 1630,
                  load_font(28, True), GOLD)
-
-    elif scene == 3:
+    elif scene == 4:
         panel(draw, (90, 600, 990, 920))
-        centered(draw, "1. ACID CATALYST", 690,
-                 load_font(42, True), GOLD)
+        centered(draw, "1. ACID CATALYST", 690, load_font(42, True), GOLD)
         wrapped_centered(draw, "Speeds up the reaction by providing an acid-catalysed pathway.",
                          790, load_font(29), WHITE, max_width=800)
         panel(draw, (90, 1030, 990, 1390), fill=(25, 76, 66),
               outline=(70, 170, 125))
-        centered(draw, "2. REMOVES WATER", 1110,
-                 load_font(42, True), GREEN)
+        centered(draw, "2. REMOVES WATER", 1110, load_font(42, True), GREEN)
         wrapped_centered(draw, "Removing water helps shift the equilibrium towards ester formation.",
                          1210, load_font(29), WHITE, max_width=800)
         image = exam_stamp(image, "IMPORTANT",
                            progress=min(1.0, max(0.0, local * 2.5)),
                            center=(540, 1570))
-
-    elif scene == 4:
+    elif scene == 5:
         panel(draw, (100, 640, 980, 1370))
         centered(draw, "FORWARD", 790, load_font(48, True), GREEN)
-        centered(draw, "Acid + Alcohol → Ester + Water",
-                 900, load_font(30, True), WHITE)
+        centered(draw, "Acid + Alcohol → Ester + Water", 900,
+                 load_font(30, True), WHITE)
         centered(draw, "⇌", 1050, load_font(90, True), BLUE)
         centered(draw, "BACKWARD", 1170, load_font(48, True), GOLD)
-        centered(draw, "Ester + Water → Acid + Alcohol",
-                 1270, load_font(28, True), WHITE)
+        centered(draw, "Ester + Water → Acid + Alcohol", 1270,
+                 load_font(28, True), WHITE)
         wrapped_centered(draw, "Both directions are possible: esterification is reversible.",
                          1510, load_font(30), MUTED, max_width=820)
-
     else:
-        centered(draw, "NEB EXAM QUICK REVISION", 385,
-                 load_font(30, True), GOLD)
+        centered(draw, "NEB EXAM QUICK REVISION", 385, load_font(30, True), GOLD)
         draw_hanging_revision_cards(image, local)
         centered(draw, "LET'S MASTER ESTERIFICATION!", 1745,
                  load_font(30, True), GREEN)
-
-    # FFmpeg rawvideo input is configured as RGB24 (3 bytes per pixel).
-    # Some graphics helpers return RGBA, so normalize every frame here.
     return image.convert("RGB")
-
 
 def main():
     duration = audio_duration()
