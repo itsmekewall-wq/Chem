@@ -12,6 +12,18 @@ NEB exam मा Esterification सोधियो भने तपाईंल�
 अब एउटा important example हेरौँ।
 Ethanoic Acid र Ethanol लाई Concentrated Sulphuric Acid को presence मा heat गर्दा Ethyl Ethanoate र Water बन्छ।
 
+अब यो Reaction भित्र के हुन्छ, ध्यान दिएर हेरौँ।
+Acid catalyst ले Carboxylic Acid को Carbonyl Oxygen लाई proton दिन्छ।
+त्यसपछि Ethanol को Oxygen ले Carbonyl Carbon मा attack गर्छ।
+केही proton transfer भएपछि Carboxylic Acid को OH group ले Ethanol बाट आएको H लिन्छ।
+यसरी OH र H मिलेर Water बन्छ, जुन molecule बाट बाहिर निस्कन्छ।
+अन्त्यमा Ester बन्छ र Acid catalyst फेरि regenerate हुन्छ।
+
+त्यसैले याद गर्नुहोस्:
+Water मा भएको Oxygen Carboxylic Acid को OH बाट आउँछ।
+Water मा भएको Hydrogen Alcohol को OH बाट आउँछ।
+Alcohol को बाँकी भाग Ester मा जोडिन्छ।
+
 अब ध्यान दिनुहोस्!
 Concentrated Sulphuric Acid का दुईवटा important roles छन्।
 पहिलो, यसले Acid Catalyst को काम गर्छ।
@@ -20,7 +32,7 @@ Concentrated Sulphuric Acid का दुईवटा important roles छन्�
 अर्को कुरा, Esterification एउटा Reversible Reaction हो।
 यसको मतलब Reaction अगाडि र पछाडि, दुवै दिशामा हुन सक्छ।
 
-अब NEB exam का लागि यी चारवटा कुरा याद गर्नुहोस्:
-Definition, Chemical Equation, Reaction Conditions र Concentrated Sulphuric Acid को Role।
-यी चारवटा कुरा राम्रोसँग prepare गर्नुहोस्।
+अब NEB exam का लागि यी पाँचवटा कुरा याद गर्नुहोस्:
+Definition, Chemical Equation, Reaction Mechanism, Reaction Conditions र Concentrated Sulphuric Acid को Role।
+यी पाँचवटा कुरा राम्रोसँग prepare गर्नुहोस्।
 Let's master Esterification!
