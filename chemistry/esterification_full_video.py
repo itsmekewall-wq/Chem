@@ -24,7 +24,7 @@ from graphics.stamp_animation import exam_stamp
 WIDTH = 1080
 HEIGHT = 1920
 FPS = 30
-AUDIO = ROOT / "audio" / "esterification_nepali.wav"
+AUDIO = ROOT / "audio" / "esterification_nepali_gemini.wav"
 OUTPUT = config.OUTPUT_DIR / "esterification_full_video.mp4"
 TEMP_VIDEO = config.OUTPUT_DIR / "esterification_full_silent.mp4"
 
@@ -96,6 +96,78 @@ def wrapped_centered(draw, text, y, font, fill, max_width=850, gap=14):
 
 def panel(draw, bounds, fill=(32, 53, 82), outline=(55, 160, 220)):
     draw.rounded_rectangle(bounds, radius=30, fill=fill, outline=outline, width=3)
+
+
+def draw_hanging_revision_cards(image, local):
+    """Drop four NEB revision cards from ropes, one after another."""
+    draw = ImageDraw.Draw(image)
+    cards = [
+        ("DEFINITION", "Acid + Alcohol form Ester + Water", BLUE),
+        ("CHEMICAL EQUATION", "CH₃COOH + C₂H₅OH ⇌ CH₃COOC₂H₅ + H₂O", GOLD),
+        ("REACTION CONDITIONS", "Concentrated H₂SO₄  •  Heat / Reflux", GREEN),
+        ("CATALYST ROLE", "Acid catalyst + helps remove water", (225, 165, 255)),
+    ]
+
+    card_w, card_h = 900, 190
+    left = (WIDTH - card_w) // 2
+    top_positions = [470, 790, 1110, 1430]
+    start_times = [0.00, 0.19, 0.38, 0.57]
+
+    for index, (heading, detail, accent) in enumerate(cards):
+        start = start_times[index]
+        p = max(0.0, min(1.0, (local - start) / 0.22))
+        if p <= 0:
+            continue
+
+        # Ease-out drop with a small damped settling motion.
+        eased = 1 - (1 - p) ** 3
+        settle = (math.sin(p * math.pi * 3) * (1 - p) * 12) if p < 1 else 0
+        y = int(-card_h - 40 + (top_positions[index] + card_h + 40) * eased + settle)
+        center_x = WIDTH // 2
+        swing = math.sin(p * math.pi * 2.2) * (1 - p) * 10
+        anchor_y = 350
+        rope_left = int(left + 115 + swing)
+        rope_right = int(left + card_w - 115 + swing)
+        card_left = int(left + swing)
+        card_right = card_left + card_w
+
+        # Two visible ropes connect the top anchors to the card.
+        draw.line((rope_left, anchor_y, card_left + 110, y), fill=(205, 215, 230), width=5)
+        draw.line((rope_right, anchor_y, card_right - 110, y), fill=(205, 215, 230), width=5)
+        draw.ellipse((rope_left - 7, anchor_y - 7, rope_left + 7, anchor_y + 7),
+                     fill=GOLD)
+        draw.ellipse((rope_right - 7, anchor_y - 7, rope_right + 7, anchor_y + 7),
+                     fill=GOLD)
+
+        draw.rounded_rectangle(
+            (card_left, y, card_right, y + card_h),
+            radius=28, fill=(29, 48, 75), outline=accent, width=5
+        )
+        heading_font = load_font(34, True)
+        detail_font = load_font(25, True)
+        heading_box = draw.textbbox((0, 0), heading, font=heading_font)
+        heading_x = center_x - (heading_box[2] - heading_box[0]) // 2
+        draw.text((heading_x, y + 28), heading, font=heading_font, fill=accent)
+
+        # Wrap the detail to keep every card readable on a phone screen.
+        words = detail.split()
+        lines, line = [], ""
+        for word in words:
+            candidate = f"{line} {word}".strip()
+            if draw.textbbox((0, 0), candidate, font=detail_font)[2] <= card_w - 70:
+                line = candidate
+            else:
+                if line:
+                    lines.append(line)
+                line = word
+        if line:
+            lines.append(line)
+        detail_y = y + 95
+        for line_text in lines[:2]:
+            box = draw.textbbox((0, 0), line_text, font=detail_font)
+            draw.text((center_x - (box[2] - box[0]) // 2, detail_y),
+                      line_text, font=detail_font, fill=WHITE)
+            detail_y += 38
 
 
 def make_frame(seconds, duration):
@@ -193,19 +265,10 @@ def make_frame(seconds, duration):
                          1510, load_font(30), MUTED, max_width=820)
 
     else:
-        # The existing project flashcard is used for the final exam reminder.
-        card_progress = min(1.0, local * 3.5)
-        answer_reveal = max(0.0, min(1.0, (local - 0.25) / 0.55))
-        image = render_flashcard(
-            image,
-            question="What should you remember for NEB?",
-            answer="Definition, balanced chemical equation, reaction conditions, and the two roles of concentrated H₂SO₄.",
-            progress=card_progress,
-            reveal=answer_reveal,
-            label="NEB EXAM",
-            center=(540, 1060)
-        )
-        centered(draw, "LET'S MASTER ESTERIFICATION!", 1660,
+        centered(draw, "NEB EXAM QUICK REVISION", 385,
+                 load_font(30, True), GOLD)
+        draw_hanging_revision_cards(image, local)
+        centered(draw, "LET'S MASTER ESTERIFICATION!", 1745,
                  load_font(30, True), GREEN)
 
     # FFmpeg rawvideo input is configured as RGB24 (3 bytes per pixel).
