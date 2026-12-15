@@ -208,7 +208,9 @@ def make_frame(seconds, duration):
         centered(draw, "LET'S MASTER ESTERIFICATION!", 1660,
                  load_font(30, True), GREEN)
 
-    return image
+    # FFmpeg rawvideo input is configured as RGB24 (3 bytes per pixel).
+    # Some graphics helpers return RGBA, so normalize every frame here.
+    return image.convert("RGB")
 
 
 def main():
