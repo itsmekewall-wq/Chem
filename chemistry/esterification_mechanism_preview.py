@@ -140,7 +140,7 @@ def molecule_pair(im, pulse):
     centered(d, "The groups are highlighted for atom tracking.", 565, F_SMALL, MUTED)
 
 
-def stage_card(im, number, heading, formula, explanation, accent=CYAN, extra=None):
+def stage_card(im, number, heading, formula, explanation, accent=CYAN, extra=None, motion=0.0):
     d = ImageDraw.Draw(im)
     rounded(d, (48, 250, W-48, 930), fill=PANEL, outline=accent, radius=30, width=3)
     pill(d, (78, 282, 178, 332), f"STEP {number}", accent)
@@ -160,8 +160,20 @@ def stage_card(im, number, heading, formula, explanation, accent=CYAN, extra=Non
         lines.append(current)
     for i, line in enumerate(lines[:5]):
         centered(d, line, 590 + i*48, F_BODY, WHITE)
+    if number == 2:
+        # A deliberately simplified atom-level view of nucleophilic attack.
+        # The ethanol oxygen moves toward the carbonyl carbon as the pi
+        # electrons shift toward the carbonyl oxygen.
+        atom(d, 310, 805, "C", WHITE, r=23)
+        atom(d, 310, 735, "O", RED, r=22)
+        bond(d, (310, 780), (310, 760), RED, width=4, double=True)
+        donor_x = int(600 - 185 * max(0.0, min(1.0, motion)))
+        atom(d, donor_x, 805, "O", CYAN, r=23)
+        arrow(d, (donor_x-28, 805), (345, 805), CYAN, width=4)
+        arrow(d, (330, 770), (375, 735), GOLD, width=3)
+        centered(d, "ethanol O approaches carbonyl C", 855, F_TINY, CYAN)
     if extra:
-        pill(d, (100, 850, W-100, 900), extra, accent)
+        pill(d, (100, 910, W-100, 960), extra, accent)
 
 
 def frame_at(t):
@@ -181,7 +193,7 @@ def frame_at(t):
         stage_card(im, 2, "Alcohol attacks the carbonyl carbon",
                    "CH₃CH₂–OH  →  carbonyl C",
                    "The ethanol oxygen donates a lone pair to the carbonyl carbon. At the same time, the C=O π electrons shift onto oxygen.",
-                   CYAN, "A tetrahedral intermediate is formed.")
+                   CYAN, "A tetrahedral intermediate is formed.", motion=(t-5.8)/2.9)
     elif t < 11.5:
         stage_card(im, 3, "Proton transfer prepares water to leave",
                    "acid –OH  →  acid –OH₂⁺",
