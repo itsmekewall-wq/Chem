@@ -1,4 +1,4 @@
-""""Polished overall atom-tracking visual for Fischer esterification.
+"""Polished overall atom-tracking visual for Fischer esterification.
 
 Important: this illustrates net atom accounting, NOT the stepwise mechanism.
 Render:
@@ -101,15 +101,22 @@ class EsterificationTransformation(Scene):
         note = txt("OVERALL ATOM ACCOUNTING  •  NOT THE STEPWISE MECHANISM",
                    16, MUTED, BOLD).move_to(DOWN * 3.05)
         self.play(FadeIn(note), run_time=0.4)
+        acid_piece = acid[1].copy().scale(0.9)
+        alcohol_piece = alcohol[1].copy().scale(0.9)
+        acid_piece.move_to(LEFT * 1.35 + DOWN * 0.15)
+        alcohol_piece.move_to(RIGHT * 1.35 + DOWN * 0.15)
         self.play(
             FadeOut(VGroup(heading, acid_card, alcohol_card, acid_label,
-                           alcohol_label, focus)),
-            acid_box.animate.move_to(LEFT * 1.35 + DOWN * 0.15).scale(0.82),
-            h_box.animate.move_to(RIGHT * 1.35 + DOWN * 0.15).scale(0.82),
+                           alcohol_label, acid, alcohol, acid_box, h_box, focus)),
+            FadeIn(acid_piece, shift=DOWN * 0.2),
+            FadeIn(alcohol_piece, shift=DOWN * 0.2),
             run_time=0.9,
         )
         plus = txt("+", 38, WHITE, BOLD).move_to(DOWN * 0.15)
-        self.play(FadeIn(plus, scale=0.7), run_time=0.35)
+        acid_piece_label = txt("acid –OH", 18, GOLD, BOLD).move_to(LEFT * 1.35 + DOWN * 0.8)
+        alcohol_piece_label = txt("ethanol H", 18, CYAN, BOLD).move_to(RIGHT * 1.35 + DOWN * 0.8)
+        self.play(FadeIn(plus, scale=0.7), FadeIn(acid_piece_label),
+                  FadeIn(alcohol_piece_label), run_time=0.45)
         water_card = panel(5.6, 2.2).move_to(UP * 1.65)
         water_heading = txt("THESE NET ATOMS FORM WATER", 20, CYAN, BOLD)
         water_heading.move_to(UP * 2.25)
@@ -125,8 +132,8 @@ class EsterificationTransformation(Scene):
 
         # Scene 3 — make the ester product prominent; alcohol oxygen is retained.
         self.play(FadeOut(VGroup(
-            acid_box, h_box, plus, note, water_card, water_heading,
-            water, explanation
+            acid_piece, alcohol_piece, acid_piece_label, alcohol_piece_label,
+            plus, note, water_card, water_heading, water, explanation
         )), run_time=0.7)
 
         product_card = panel(6.3, 2.8).move_to(UP * 1.25)
