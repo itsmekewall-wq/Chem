@@ -46,10 +46,10 @@ def small_label(text, point, color=MUTED, size=19):
 
 def vertical_carbonyl(left_text, right_text, tail_text="", font_size=43):
     """Build R-C(=O)-X with oxygen vertically above carbon."""
-    left = MathTex(r"\\mathrm{" + left_text + "}", font_size=font_size, color=WHITE)
-    carbon = MathTex(r"\\mathrm{C}", font_size=font_size, color=WHITE)
-    oxygen = MathTex(r"\\mathrm{O}", font_size=font_size, color=WHITE)
-    right = MathTex(r"\\mathrm{" + right_text + "}", font_size=font_size, color=WHITE)
+    left = MathTex(r"\mathrm{" + left_text + "}", font_size=font_size, color=WHITE)
+    carbon = MathTex(r"\mathrm{C}", font_size=font_size, color=WHITE)
+    oxygen = MathTex(r"\mathrm{O}", font_size=font_size, color=WHITE)
+    right = MathTex(r"\mathrm{" + right_text + "}", font_size=font_size, color=WHITE)
     left.move_to(LEFT * 1.65)
     carbon.move_to(LEFT * 0.25)
     oxygen.move_to(LEFT * 0.25 + UP * 0.72)
@@ -64,7 +64,7 @@ def vertical_carbonyl(left_text, right_text, tail_text="", font_size=43):
     bond_right = Line(carbon.get_right(), right.get_left(), color=WHITE, stroke_width=2.2)
     parts = [left, carbon, oxygen, right, bond_a, bond_b, bond_left, bond_right]
     if tail_text:
-        tail = MathTex(r"\\mathrm{" + tail_text + "}", font_size=font_size, color=WHITE)
+        tail = MathTex(r"\mathrm{" + tail_text + "}", font_size=font_size, color=WHITE)
         tail.next_to(right, RIGHT, buff=0.12)
         bond_tail = Line(right.get_right(), tail.get_left(), color=WHITE, stroke_width=2.2)
         parts.extend([tail, bond_tail])
@@ -109,7 +109,7 @@ class EsterificationTransformation(Scene):
 
         plus = serif("+", size=38, color=MUTED).move_to(UP * 1.65)
         alcohol_name = small_label("ETHANOL", UP * 1.05, CYAN, 18)
-        alcohol = MathTex(r"\\mathrm{CH_3-CH_2-O-}", r"\\mathrm{H}",
+        alcohol = MathTex(r"\mathrm{CH_3-CH_2-O-}", r"\mathrm{H}",
                           font_size=48)
         alcohol[0].set_color(WHITE)
         alcohol[1].set_color(CYAN)
@@ -143,9 +143,9 @@ class EsterificationTransformation(Scene):
                            size=16, color=RED)
         disclaimer.move_to(UP * 3.95)
 
-        left_piece = MathTex(r"\\mathrm{-OH}", font_size=66, color=GOLD)
+        left_piece = MathTex(r"\mathrm{-OH}", font_size=66, color=GOLD)
         left_piece.move_to(LEFT * 1.45 + UP * 1.65)
-        right_piece = MathTex(r"\\mathrm{H}", font_size=66, color=CYAN)
+        right_piece = MathTex(r"\mathrm{H}", font_size=66, color=CYAN)
         right_piece.move_to(RIGHT * 1.45 + UP * 1.65)
         plus2 = serif("+", size=40, color=MUTED).move_to(UP * 1.65)
         acid_piece_label = serif("from the acid", size=18, color=GOLD)
@@ -155,7 +155,7 @@ class EsterificationTransformation(Scene):
 
         arrow = Arrow(UP * 0.15, DOWN * 0.75, color=GOLD,
                       stroke_width=3, max_tip_length_to_length_ratio=0.18)
-        water = MathTex(r"\\mathrm{H_2O}", font_size=82, color=CYAN)
+        water = MathTex(r"\mathrm{H_2O}", font_size=82, color=CYAN)
         water.move_to(DOWN * 1.65)
         water_caption = serif("WATER", size=20, color=GOLD)
         water_caption.move_to(DOWN * 2.55)
@@ -199,9 +199,9 @@ class EsterificationTransformation(Scene):
                                  oxygen_note)), run_time=0.55)
         final_title = title_rule("OVERALL REACTION", y=4.25, size=30)
         equation = MathTex(
-            r"\\mathrm{CH_3COOH}", r"+", r"\\mathrm{C_2H_5OH}",
-            r"\\rightleftharpoons", r"\\mathrm{CH_3COOC_2H_5}",
-            r"+", r"\\mathrm{H_2O}", font_size=32,
+            r"\mathrm{CH_3COOH}", r"+", r"\mathrm{C_2H_5OH}",
+            r"\rightleftharpoons", r"\mathrm{CH_3COOC_2H_5}",
+            r"+", r"\mathrm{H_2O}", font_size=32,
         )
         equation[0].set_color(WHITE)
         equation[1].set_color(MUTED)
