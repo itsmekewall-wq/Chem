@@ -29,10 +29,10 @@ def bond(a, b, color=WHITE, width=3):
 
 def make_acid():
     """CH3-C(=O)-OH; carbonyl oxygen is vertically above carbon."""
-    ch3 = MathTex(r"\\mathrm{CH_3}", font_size=43, color=WHITE)
-    c = MathTex(r"\\mathrm{C}", font_size=43, color=WHITE)
-    o = MathTex(r"\\mathrm{O}", font_size=39, color=WHITE)
-    oh = MathTex(r"\\mathrm{OH}", font_size=43, color=GOLD)
+    ch3 = MathTex(r"\mathrm{CH_3}", font_size=43, color=WHITE)
+    c = MathTex(r"\mathrm{C}", font_size=43, color=WHITE)
+    o = MathTex(r"\mathrm{O}", font_size=39, color=WHITE)
+    oh = MathTex(r"\mathrm{OH}", font_size=43, color=GOLD)
     ch3.move_to(LEFT * 2.45 + UP * 0.25)
     c.move_to(LEFT * 1.05 + UP * 0.25)
     o.move_to(LEFT * 1.05 + UP * 1.02)
@@ -48,10 +48,10 @@ def make_acid():
 
 def make_ethanol():
     """CH3-CH2-O-H."""
-    ch3 = MathTex(r"\\mathrm{CH_3}", font_size=43, color=WHITE)
-    ch2 = MathTex(r"\\mathrm{CH_2}", font_size=43, color=WHITE)
-    oxy = MathTex(r"\\mathrm{O}", font_size=43, color=CYAN)
-    h = MathTex(r"\\mathrm{H}", font_size=43, color=CYAN)
+    ch3 = MathTex(r"\mathrm{CH_3}", font_size=43, color=WHITE)
+    ch2 = MathTex(r"\mathrm{CH_2}", font_size=43, color=WHITE)
+    oxy = MathTex(r"\mathrm{O}", font_size=43, color=CYAN)
+    h = MathTex(r"\mathrm{H}", font_size=43, color=CYAN)
     ch3.move_to(RIGHT * 0.85 + UP * 0.25)
     ch2.move_to(RIGHT * 2.05 + UP * 0.25)
     oxy.move_to(RIGHT * 3.02 + UP * 0.25)
@@ -115,7 +115,7 @@ class EsterificationTransformation(Scene):
         self.wait(0.35)
 
         # Extract the OH and H; the two highlighted atoms travel together.
-        water = MathTex(r"\\mathrm{H_2O}", font_size=66, color=CYAN)
+        water = MathTex(r"\mathrm{H_2O}", font_size=66, color=CYAN)
         water.move_to(DOWN * 2.55)
         water_label = label("WATER", 17, GOLD).next_to(water, DOWN, buff=0.18)
         self.play(
@@ -149,13 +149,29 @@ class EsterificationTransformation(Scene):
         )
 
         # Product is displayed as one clear, correctly connected condensed structure.
-        product = MathTex(
-            r"\\mathrm{CH_3-C(=O)-O-CH_2-CH_3}",
-            font_size=39, color=GREEN,
+        # Final ester drawn with a vertical carbonyl C=O bond.
+        p_ch3 = MathTex(r"\mathrm{CH_3}", font_size=38, color=WHITE)
+        p_c = MathTex(r"\mathrm{C}", font_size=38, color=WHITE)
+        p_o_carbonyl = MathTex(r"\mathrm{O}", font_size=36, color=WHITE)
+        p_o_ester = MathTex(r"\mathrm{O}", font_size=38, color=CYAN)
+        p_ch2 = MathTex(r"\mathrm{CH_2}", font_size=38, color=WHITE)
+        p_ch3_end = MathTex(r"\mathrm{CH_3}", font_size=38, color=WHITE)
+        p_ch3.move_to(LEFT * 2.55 + UP * 0.65)
+        p_c.move_to(LEFT * 1.25 + UP * 0.65)
+        p_o_carbonyl.move_to(LEFT * 1.25 + UP * 1.35)
+        p_o_ester.move_to(RIGHT * 0.05 + UP * 0.65)
+        p_ch2.move_to(RIGHT * 1.15 + UP * 0.65)
+        p_ch3_end.move_to(RIGHT * 2.55 + UP * 0.65)
+        product_bonds = VGroup(
+            bond(p_ch3.get_right(), p_c.get_left()),
+            bond(p_c.get_top() + LEFT * 0.05, p_o_carbonyl.get_bottom() + LEFT * 0.05),
+            bond(p_c.get_top() + RIGHT * 0.05, p_o_carbonyl.get_bottom() + RIGHT * 0.05),
+            bond(p_c.get_right(), p_o_ester.get_left()),
+            bond(p_o_ester.get_right(), p_ch2.get_left()),
+            bond(p_ch2.get_right(), p_ch3_end.get_left()),
         )
-        product.move_to(UP * 0.72)
-        # A vertical carbonyl bond is reinforced with a dedicated vertical marker
-        # over the carbonyl in the final structural formula.
+        product = VGroup(p_ch3, p_c, p_o_carbonyl, p_o_ester,
+                         p_ch2, p_ch3_end, product_bonds)
         self.play(FadeOut(acid_group), FadeOut(eth_group),
                   FadeOut(join_caption), FadeIn(product), run_time=1.0)
         product_name = label("ETHYL ETHANOATE", 22, GOLD)
