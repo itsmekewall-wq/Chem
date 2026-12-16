@@ -1,28 +1,50 @@
-"""Polished overall atom-tracking visual for Fischer esterification.
+"""Cinematic atom-tracking scene for Fischer esterification.
 
-Important: this illustrates net atom accounting, NOT the stepwise mechanism.
+This scene explains NET atom accounting only. It is not the stepwise
+acid-catalysed esterification mechanism.
+
 Render:
 ./venv/bin/manim -ql chemistry/esterification_transformation.py EsterificationTransformation
 """
 from manim import *
 
+# Vertical video composition.
 config.pixel_width = 720
 config.pixel_height = 1280
 config.frame_width = 7.5
 config.frame_height = 13.333
 config.frame_rate = 30
 
-BG = "#07111F"
-PANEL = "#102235"
-PANEL_EDGE = "#29465F"
-GOLD = "#F2C66D"
-CYAN = "#55D6E8"
-GREEN = "#91D6A0"
-WHITE = "#F7F4EC"
-MUTED = "#B8C7D5"
+BLACK = "#050505"
+GOLD = "#E7C477"
+WHITE = "#F4F0E8"
+CYAN = "#76D7E8"
+RED = "#D87979"
+MUTED = "#B9B2A5"
+GREEN = "#A8D6A0"
 
 
-def validate_esterification_structures():
+def serif(text, size=30, color=WHITE, weight=NORMAL):
+    return Text(text, font="DejaVu Serif", font_size=size,
+                color=color, weight=weight)
+
+
+def title_rule(title, y=5.15, size=31):
+    heading = serif(title, size=size, color=GOLD)
+    heading.move_to(UP * y)
+    rule = Line(heading.get_left() + DOWN * 0.16,
+                heading.get_right() + DOWN * 0.16,
+                color=GOLD, stroke_width=1.5)
+    return VGroup(heading, rule)
+
+
+def small_label(text, point, color=MUTED, size=19):
+    label = serif(text, size=size, color=color)
+    label.move_to(point)
+    return label
+
+
+def validate_structures():
     from rdkit import Chem
     structures = {
         "ethanoic acid": "CC(=O)O",
@@ -32,170 +54,189 @@ def validate_esterification_structures():
     }
     for name, smiles in structures.items():
         if Chem.MolFromSmiles(smiles) is None:
-            raise ValueError(f"Invalid {name} structure: {smiles}")
-
-
-def txt(s, size=26, color=WHITE, weight=NORMAL):
-    return Text(s, font_size=size, color=color, weight=weight)
-
-
-def panel(width=6.25, height=1.8):
-    return RoundedRectangle(
-        width=width, height=height, corner_radius=0.18,
-        stroke_color=PANEL_EDGE, stroke_width=2,
-        fill_color=PANEL, fill_opacity=1,
-    )
+            raise ValueError(f"RDKit rejected {name}: {smiles}")
 
 
 class EsterificationTransformation(Scene):
-    """A cinematic, student-friendly explanation of net atom accounting."""
+    """Minimal, cinematic molecular teaching visual; no information cards."""
 
     def construct(self):
-        validate_esterification_structures()
-        self.camera.background_color = BG
+        validate_structures()
+        self.camera.background_color = BLACK
 
-        # Persistent visual identity.
-        top_line = Line(LEFT * 3.0 + UP * 5.65, RIGHT * 3.0 + UP * 5.65,
-                        color=GOLD, stroke_width=2, stroke_opacity=0.8)
-        kicker = txt("ESTERIFICATION  /  ATOM TRACKING", 19, CYAN, BOLD)
-        kicker.move_to(UP * 5.15)
-        self.play(Create(top_line), FadeIn(kicker, shift=UP * 0.15), run_time=0.8)
+        # Persistent fine header rule and section identity.
+        top_rule = Line(LEFT * 3.15 + UP * 5.85,
+                        RIGHT * 3.15 + UP * 5.85,
+                        color=GOLD, stroke_width=1.2)
+        brand = serif("ORGANIC CHEMISTRY  •  ESTERIFICATION",
+                      size=16, color=MUTED)
+        brand.move_to(UP * 6.12)
+        self.play(Create(top_rule), FadeIn(brand), run_time=0.7)
 
-        # Scene 1 — large, readable reactants.
-        heading = txt("Where do the atoms go?", 38, WHITE, BOLD).move_to(UP * 4.25)
-        acid_card = panel().move_to(UP * 2.15)
-        alcohol_card = panel().move_to(DOWN * 0.15)
-
-        acid_label = txt("1  ETHANOIC ACID", 20, GOLD, BOLD).move_to(UP * 2.72)
-        acid = MathTex(r"\mathrm{CH_3-C(=O)-}", r"\mathrm{OH}", font_size=43)
+        # 1. Show the reactants as molecular formulas, not boxed cards.
+        heading = title_rule("FOLLOW THE ATOMS", y=4.85, size=30)
+        acid_name = small_label("ETHANOIC ACID", UP * 3.65, GOLD, 18)
+        acid = MathTex(r"\mathrm{CH_3-C(=O)-}", r"\mathrm{OH}",
+                       font_size=48)
         acid[0].set_color(WHITE)
         acid[1].set_color(GOLD)
-        acid.move_to(UP * 1.92)
+        acid.move_to(UP * 2.85)
 
-        alcohol_label = txt("2  ETHANOL", 20, GREEN, BOLD).move_to(UP * 0.42)
-        alcohol = MathTex(r"\mathrm{CH_3-CH_2-O-}", r"\mathrm{H}", font_size=43)
+        plus = serif("+", size=38, color=MUTED).move_to(UP * 1.95)
+
+        alcohol_name = small_label("ETHANOL", UP * 1.25, CYAN, 18)
+        alcohol = MathTex(r"\mathrm{CH_3-CH_2-O-}", r"\mathrm{H}",
+                          font_size=48)
         alcohol[0].set_color(WHITE)
         alcohol[1].set_color(CYAN)
-        alcohol.move_to(DOWN * 0.35)
+        alcohol.move_to(UP * 0.45)
 
-        self.play(FadeIn(heading, shift=UP * 0.2), run_time=0.5)
-        self.play(FadeIn(acid_card), FadeIn(acid_label),
-                  Write(acid), run_time=1.1)
-        self.play(FadeIn(alcohol_card), FadeIn(alcohol_label),
-                  Write(alcohol), run_time=1.1)
+        hint = serif("Which parts leave as water?", size=22, color=WHITE)
+        hint.move_to(DOWN * 0.75)
 
-        # Focus on the net pieces that make water.
-        acid_box = SurroundingRectangle(acid[1], color=GOLD, buff=0.12,
-                                        corner_radius=0.08, stroke_width=4)
-        h_box = SurroundingRectangle(alcohol[1], color=CYAN, buff=0.12,
-                                     corner_radius=0.08, stroke_width=4)
-        focus = txt("Watch these highlighted parts", 23, WHITE, BOLD)
-        focus.move_to(DOWN * 1.72)
-        self.play(Create(acid_box), Create(h_box), FadeIn(focus), run_time=0.8)
+        self.play(FadeIn(heading), run_time=0.5)
+        self.play(FadeIn(acid_name), Write(acid), run_time=1.0)
+        self.play(FadeIn(plus), run_time=0.35)
+        self.play(FadeIn(alcohol_name), Write(alcohol), run_time=1.0)
+        self.play(FadeIn(hint, shift=UP * 0.12), run_time=0.5)
+
+        # Thin gold/cyan underlines focus attention without adding panels.
+        acid_mark = Line(acid[1].get_left() + DOWN * 0.22,
+                         acid[1].get_right() + DOWN * 0.22,
+                         color=GOLD, stroke_width=4)
+        h_mark = Line(alcohol[1].get_left() + DOWN * 0.22,
+                      alcohol[1].get_right() + DOWN * 0.22,
+                      color=CYAN, stroke_width=4)
+        self.play(Create(acid_mark), Create(h_mark), run_time=0.55)
         self.play(Indicate(acid[1], color=GOLD, scale_factor=1.12),
                   Indicate(alcohol[1], color=CYAN, scale_factor=1.18),
-                  run_time=1.0)
+                  run_time=0.9)
+        self.wait(0.5)
+
+        # 2. Explicitly label this as net atom accounting, not a mechanism.
+        self.play(FadeOut(VGroup(heading, acid_name, acid, plus,
+                                 alcohol_name, alcohol, hint,
+                                 acid_mark, h_mark)), run_time=0.6)
+        net_title = title_rule("OVERALL ATOM ACCOUNTING", y=4.8, size=25)
+        disclaimer = serif("NOT THE STEPWISE MECHANISM",
+                           size=16, color=RED)
+        disclaimer.move_to(UP * 3.95)
+
+        left_piece = MathTex(r"\mathrm{-OH}", font_size=66, color=GOLD)
+        left_piece.move_to(LEFT * 1.45 + UP * 1.65)
+        right_piece = MathTex(r"\mathrm{H}", font_size=66, color=CYAN)
+        right_piece.move_to(RIGHT * 1.45 + UP * 1.65)
+        plus2 = serif("+", size=40, color=MUTED).move_to(UP * 1.65)
+        acid_piece_label = serif("from the acid", size=18, color=GOLD)
+        acid_piece_label.move_to(LEFT * 1.45 + UP * 0.85)
+        h_piece_label = serif("from ethanol", size=18, color=CYAN)
+        h_piece_label.move_to(RIGHT * 1.45 + UP * 0.85)
+
+        arrow = Arrow(UP * 0.15, DOWN * 0.75, color=GOLD,
+                      stroke_width=3, max_tip_length_to_length_ratio=0.18)
+        water = MathTex(r"\mathrm{H_2O}", font_size=82, color=CYAN)
+        water.move_to(DOWN * 1.65)
+        water_caption = serif("WATER", size=20, color=GOLD)
+        water_caption.move_to(DOWN * 2.55)
+
+        self.play(FadeIn(net_title), FadeIn(disclaimer), run_time=0.6)
+        self.play(FadeIn(left_piece, shift=UP * 0.2),
+                  FadeIn(right_piece, shift=UP * 0.2),
+                  FadeIn(plus2), run_time=0.7)
+        self.play(FadeIn(acid_piece_label), FadeIn(h_piece_label),
+                  run_time=0.5)
+        self.play(GrowArrow(arrow), run_time=0.5)
+        self.play(TransformFromCopy(VGroup(left_piece, right_piece), water),
+                  FadeIn(water_caption), run_time=1.0)
+        self.play(Indicate(water, color=CYAN, scale_factor=1.1),
+                  run_time=0.7)
         self.wait(0.6)
 
-        # Scene 2 — show water as net atom accounting, without claiming a mechanism.
-        note = txt("OVERALL ATOM ACCOUNTING  •  NOT THE STEPWISE MECHANISM",
-                   16, MUTED, BOLD).move_to(DOWN * 3.05)
-        self.play(FadeIn(note), run_time=0.4)
-        acid_piece = acid[1].copy().scale(0.9)
-        alcohol_piece = alcohol[1].copy().scale(0.9)
-        acid_piece.move_to(LEFT * 1.35 + DOWN * 0.15)
-        alcohol_piece.move_to(RIGHT * 1.35 + DOWN * 0.15)
-        self.play(
-            FadeOut(VGroup(heading, acid_card, alcohol_card, acid_label,
-                           alcohol_label, acid, alcohol, acid_box, h_box, focus)),
-            FadeIn(acid_piece, shift=DOWN * 0.2),
-            FadeIn(alcohol_piece, shift=DOWN * 0.2),
-            run_time=0.9,
-        )
-        plus = txt("+", 38, WHITE, BOLD).move_to(DOWN * 0.15)
-        acid_piece_label = txt("acid –OH", 18, GOLD, BOLD).move_to(LEFT * 1.35 + DOWN * 0.8)
-        alcohol_piece_label = txt("ethanol H", 18, CYAN, BOLD).move_to(RIGHT * 1.35 + DOWN * 0.8)
-        self.play(FadeIn(plus, scale=0.7), FadeIn(acid_piece_label),
-                  FadeIn(alcohol_piece_label), run_time=0.45)
-        water_card = panel(5.6, 2.2).move_to(UP * 1.65)
-        water_heading = txt("THESE NET ATOMS FORM WATER", 20, CYAN, BOLD)
-        water_heading.move_to(UP * 2.25)
-        water = MathTex(r"\mathrm{H_2O}", font_size=76, color=CYAN)
-        water.move_to(UP * 1.35)
-        explanation = txt("Acid's –OH  +  one H from ethanol", 23, WHITE)
-        explanation.move_to(UP * 0.25)
-        self.play(FadeIn(water_card), FadeIn(water_heading),
-                  FadeIn(water, scale=0.65), run_time=1.0)
-        self.play(FadeIn(explanation), run_time=0.6)
-        self.play(Flash(water, color=CYAN, flash_radius=0.8), run_time=0.8)
-        self.wait(1.0)
+        # 3. Show the ester and emphasize that ethanol's oxygen is retained.
+        self.play(FadeOut(VGroup(net_title, disclaimer, left_piece,
+                                 right_piece, plus2, acid_piece_label,
+                                 h_piece_label, arrow, water, water_caption)),
+                  run_time=0.6)
 
-        # Scene 3 — make the ester product prominent; alcohol oxygen is retained.
-        self.play(FadeOut(VGroup(
-            acid_piece, alcohol_piece, acid_piece_label, alcohol_piece_label,
-            plus, note, water_card, water_heading, water, explanation
-        )), run_time=0.7)
-
-        product_card = panel(6.3, 2.8).move_to(UP * 1.25)
-        product_heading = txt("THE ESTER PRODUCT", 21, GREEN, BOLD)
-        product_heading.move_to(UP * 2.15)
+        product_title = title_rule("THE ESTER PRODUCT", y=4.65, size=30)
         product = MathTex(
-            r"\mathrm{CH_3-C(=O)-O-}",
-            r"\mathrm{CH_2-CH_3}",
-            font_size=39,
+            r"\mathrm{CH_3-C(=O)-}",
+            r"\mathrm{O}",
+            r"\mathrm{-CH_2-CH_3}",
+            font_size=43,
         )
         product[0].set_color(WHITE)
-        product[1].set_color(GREEN)
-        product.move_to(UP * 1.15)
-        product_name = txt("ETHYL ETHANOATE", 25, GREEN, BOLD)
-        product_name.move_to(UP * 0.15)
-        oxygen_note = txt("The oxygen from ethanol stays in the ester.", 21, WHITE)
-        oxygen_note.move_to(DOWN * 0.15)
+        product[1].set_color(CYAN)
+        product[2].set_color(WHITE)
+        product.move_to(UP * 2.35)
 
-        self.play(FadeIn(product_card), FadeIn(product_heading),
-                  Write(product), run_time=1.2)
-        self.play(FadeIn(product_name), FadeIn(oxygen_note), run_time=0.7)
-        self.play(Indicate(product[0], color=GOLD),
-                  Indicate(product[1], color=GREEN), run_time=0.9)
+        product_name = serif("ETHYL ETHANOATE", size=24, color=GOLD)
+        product_name.move_to(UP * 1.35)
 
-        # Scene 4 — clean exam-ready equation and takeaway.
-        self.play(FadeOut(VGroup(
-            product_card, product_heading, product, product_name, oxygen_note
-        )), run_time=0.7)
-        final_title = txt("THE OVERALL REACTION", 22, GOLD, BOLD)
-        final_title.move_to(UP * 3.1)
+        oxygen_pointer = Arrow(DOWN * 0.1 + RIGHT * 0.2,
+                               DOWN * 1.15 + RIGHT * 0.2,
+                               color=CYAN, stroke_width=2.5,
+                               max_tip_length_to_length_ratio=0.2)
+        oxygen_note = serif("The oxygen from ethanol stays in the ester.",
+                            size=20, color=CYAN)
+        oxygen_note.move_to(DOWN * 1.65)
+        self.play(FadeIn(product_title), Write(product), run_time=1.0)
+        self.play(FadeIn(product_name), run_time=0.45)
+        self.play(Indicate(product[1], color=CYAN, scale_factor=1.35),
+                  run_time=0.75)
+        self.play(FadeIn(oxygen_note, shift=UP * 0.12), run_time=0.5)
+        self.wait(0.7)
+
+        # 4. Finish with a clean exam-ready equation.
+        self.play(FadeOut(VGroup(product_title, product, product_name,
+                                 oxygen_pointer, oxygen_note)),
+                  run_time=0.55)
+        final_title = title_rule("OVERALL REACTION", y=4.25, size=30)
         equation = MathTex(
-            r"\mathrm{CH_3COOH + C_2H_5OH}",
+            r"\mathrm{CH_3COOH}",
+            r"+",
+            r"\mathrm{C_2H_5OH}",
             r"\rightleftharpoons",
-            r"\mathrm{CH_3COOC_2H_5 + H_2O}",
-            font_size=29,
+            r"\mathrm{CH_3COOC_2H_5}",
+            r"+",
+            r"\mathrm{H_2O}",
+            font_size=32,
         )
         equation[0].set_color(WHITE)
-        equation[1].set_color(GOLD)
-        equation[2].set_color(GREEN)
-        equation.move_to(UP * 1.85)
-        conditions = txt("Conc. H₂SO₄  •  Heat", 24, CYAN, BOLD)
-        conditions.move_to(UP * 0.85)
-        exam_card = panel(6.1, 2.35).move_to(DOWN * 1.25)
-        exam_label = txt("NEB EXAM TAKEAWAY", 20, GOLD, BOLD)
-        exam_label.move_to(DOWN * 0.55)
-        exam_line1 = txt("Acid –OH + alcohol H → H₂O", 23, WHITE)
-        exam_line1.move_to(DOWN * 1.2)
-        exam_line2 = txt("Alcohol oxygen remains in the ester.", 21, WHITE)
-        exam_line2.move_to(DOWN * 1.85)
-        footer = txt("This is atom tracking, not the detailed mechanism.", 17, MUTED)
-        footer.move_to(DOWN * 3.05)
+        equation[1].set_color(MUTED)
+        equation[2].set_color(WHITE)
+        equation[3].set_color(GOLD)
+        equation[4].set_color(GREEN)
+        equation[5].set_color(MUTED)
+        equation[6].set_color(CYAN)
+        equation.move_to(UP * 2.2)
 
-        self.play(FadeIn(final_title), Write(equation), run_time=1.2)
-        self.play(FadeIn(conditions), run_time=0.5)
-        self.play(FadeIn(exam_card), FadeIn(exam_label),
-                  FadeIn(exam_line1), FadeIn(exam_line2), run_time=0.9)
-        self.play(FadeIn(footer), run_time=0.5)
-        self.wait(2.5)
-        self.play(FadeOut(VGroup(
-            top_line, kicker, final_title, equation, conditions,
-            exam_card, exam_label, exam_line1, exam_line2, footer
-        )), run_time=0.8)
+        conditions = serif("CONC. H₂SO₄  •  HEAT", size=22, color=GOLD)
+        conditions.move_to(UP * 1.15)
+        takeaway_line = Line(LEFT * 2.65 + DOWN * 0.05,
+                             RIGHT * 2.65 + DOWN * 0.05,
+                             color=GOLD, stroke_width=1.3)
+        exam_label = serif("NEB EXAM POINT", size=19, color=GOLD)
+        exam_label.move_to(DOWN * 0.65)
+        exam_text = serif("Acid –OH + ethanol H  →  H₂O",
+                          size=22, color=WHITE)
+        exam_text.move_to(DOWN * 1.45)
+        note = serif("Ethanol oxygen remains in the ester.",
+                     size=19, color=CYAN)
+        note.move_to(DOWN * 2.2)
+        caveat = serif("Atom tracking is not the detailed reaction mechanism.",
+                       size=15, color=MUTED)
+        caveat.move_to(DOWN * 3.45)
+
+        self.play(FadeIn(final_title), Write(equation), run_time=1.1)
+        self.play(FadeIn(conditions), run_time=0.45)
+        self.play(Create(takeaway_line), FadeIn(exam_label),
+                  FadeIn(exam_text), FadeIn(note), run_time=0.9)
+        self.play(FadeIn(caveat), run_time=0.45)
+        self.wait(2.0)
+        self.play(FadeOut(VGroup(top_rule, brand, final_title, equation,
+                                 conditions, takeaway_line, exam_label,
+                                 exam_text, note, caveat)), run_time=0.7)
 
 
 if __name__ == "__main__":
