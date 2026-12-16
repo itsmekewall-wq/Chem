@@ -36,27 +36,25 @@ class EsterificationEquation(Scene):
         self.play(FadeIn(eyebrow, shift=UP * 0.2), run_time=0.6)
         self.play(Write(title), GrowFromCenter(underline), run_time=1.0)
 
-        # Reactants approach from opposite sides and settle on one equation line.
+        # Reactants enter from opposite sides and move to fixed target positions.
+        # Keep target coordinates independent of the moving objects.
         acid = Text("CH₃COOH", font_size=37, color=CREAM, weight=BOLD)
         alcohol = Text("C₂H₅OH", font_size=37, color=CREAM, weight=BOLD)
         plus = Text("+", font_size=38, color=GOLD)
-        reactants = VGroup(acid, plus, alcohol).arrange(RIGHT, buff=0.28)
-        reactants.move_to(UP * 1.55)
 
-        acid.move_to(LEFT * 1.0 + UP * 1.55 + LEFT * 4.8)
-        alcohol.move_to(RIGHT * 1.0 + UP * 1.55 + RIGHT * 4.8)
+        acid_target = LEFT * 1.55 + UP * 1.55
+        alcohol_target = RIGHT * 1.55 + UP * 1.55
         plus.move_to(UP * 1.55)
 
+        acid.move_to(LEFT * 5.2 + UP * 1.55)
+        alcohol.move_to(RIGHT * 5.2 + UP * 1.55)
+
+        self.play(FadeIn(acid), FadeIn(alcohol), run_time=0.35)
         self.play(
-            FadeIn(acid, shift=RIGHT * 0.7),
-            FadeIn(alcohol, shift=LEFT * 0.7),
-            run_time=1.25,
-        )
-        self.play(
-            acid.animate.move_to(reactants[0].get_center()),
-            alcohol.animate.move_to(reactants[2].get_center()),
+            acid.animate.move_to(acid_target),
+            alcohol.animate.move_to(alcohol_target),
             FadeIn(plus, scale=0.7),
-            run_time=0.9,
+            run_time=1.5,
             rate_func=smooth,
         )
 
