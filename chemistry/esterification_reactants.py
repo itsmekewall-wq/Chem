@@ -99,7 +99,7 @@ class EsterificationReactants(Scene):
 
         acid_label = Text("ETHANOIC ACID", font_size=22, color=GOLD, weight=BOLD)
         acid_label.move_to(acid_panel.get_top() + DOWN * 0.38)
-        acid_formula = ethanoic_acid().move_to(acid_panel.get_center() + DOWN * 0.28)
+        acid_formula = ethanoic_acid().move_to(acid_panel.get_center() + DOWN * 0.62)
 
         alcohol_label = Text("ETHANOL", font_size=22, color=GREEN, weight=BOLD)
         alcohol_label.move_to(alcohol_panel.get_top() + DOWN * 0.38)
