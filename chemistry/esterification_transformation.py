@@ -47,24 +47,23 @@ def make_acid():
 
 
 def make_ethanol():
-    """CH3-CH2-O-H."""
-    ch3 = MathTex(r"\mathrm{CH_3}", font_size=43, color=WHITE)
-    ch2 = MathTex(r"\mathrm{CH_2}", font_size=43, color=WHITE)
-    oxy = MathTex(r"\mathrm{O}", font_size=43, color=CYAN)
+    """H-O-CH2-CH3, entering from the right; oxygen stays with ethyl group."""
     h = MathTex(r"\mathrm{H}", font_size=43, color=CYAN)
-    ch3.move_to(RIGHT * 0.85 + UP * 0.25)
-    ch2.move_to(RIGHT * 2.05 + UP * 0.25)
-    oxy.move_to(RIGHT * 3.02 + UP * 0.25)
-    h.move_to(RIGHT * 3.68 + UP * 0.25)
-    b1 = bond(ch3.get_right(), ch2.get_left())
-    b2 = bond(ch2.get_right(), oxy.get_left())
-    b3 = bond(oxy.get_right(), h.get_left())
-    atoms = VGroup(ch3, ch2, oxy, h)
+    oxy = MathTex(r"\mathrm{O}", font_size=43, color=CYAN)
+    ch2 = MathTex(r"\mathrm{CH_2}", font_size=43, color=WHITE)
+    ch3 = MathTex(r"\mathrm{CH_3}", font_size=43, color=WHITE)
+    h.move_to(LEFT * 0.05 + UP * 0.25)
+    oxy.move_to(RIGHT * 0.72 + UP * 0.25)
+    ch2.move_to(RIGHT * 1.95 + UP * 0.25)
+    ch3.move_to(RIGHT * 3.18 + UP * 0.25)
+    b1 = bond(h.get_right(), oxy.get_left())
+    b2 = bond(oxy.get_right(), ch2.get_left())
+    b3 = bond(ch2.get_right(), ch3.get_left())
+    atoms = VGroup(h, oxy, ch2, ch3)
     lines = VGroup(b1, b2, b3)
-    # Ethanol's oxygen and ethyl group are retained in the ester.
-    retained = VGroup(ch3, ch2, oxy, b1, b2)
+    # The hydrogen leaves; oxygen and ethyl group are retained in the ester.
+    retained = VGroup(oxy, ch2, ch3, b2, b3)
     return atoms, lines, retained
-
 
 class EsterificationTransformation(Scene):
     def construct(self):
@@ -81,7 +80,7 @@ class EsterificationTransformation(Scene):
         self.camera.background_color = BLACK
         top = label("ESTERIFICATION  •  FOLLOW THE ATOMS", 19, GOLD)
         top.move_to(UP * 5.65)
-        heading = label("ETHANOIC ACID  +  ETHANOL", 27, WHITE)
+        heading = label("ETHANOIC ACID  +  HO–CH₂–CH₃", 27, WHITE)
         heading.move_to(UP * 4.55)
         self.play(FadeIn(top), FadeIn(heading), run_time=0.8)
 
@@ -94,7 +93,7 @@ class EsterificationTransformation(Scene):
         acid_group.shift(LEFT * 3.4)
         eth_group.shift(RIGHT * 3.4)
         acid_name = label("ETHANOIC ACID", 17, GOLD).move_to(LEFT * 1.55 + UP * 1.55)
-        ethanol_name = label("ETHANOL", 17, CYAN).move_to(RIGHT * 2.25 + UP * 1.55)
+        ethanol_name = label("ETHANOL  •  HO–CH₂–CH₃", 17, CYAN).move_to(RIGHT * 2.25 + UP * 1.55)
         self.play(
             acid_group.animate.shift(RIGHT * 3.4),
             eth_group.animate.shift(LEFT * 3.4),
@@ -104,7 +103,7 @@ class EsterificationTransformation(Scene):
 
         # Box precisely the acid OH and the hydrogen on ethanol.
         oh = acid_atoms[3]
-        h = eth_atoms[3]
+        h = eth_atoms[0]
         oh_box = SurroundingRectangle(oh, color=GOLD, buff=0.12, stroke_width=3)
         h_box = SurroundingRectangle(h, color=CYAN, buff=0.12, stroke_width=3)
         prompt = label("These two parts leave as water", 22, WHITE)
